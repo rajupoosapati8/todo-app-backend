@@ -1,42 +1,60 @@
-# ===================================================================
-# DEFAULT CONFIGURATION (applies to all profiles)
-# ===================================================================
 server:
   port: 8080
 
+app:
+  cors:
+    allowed-origins: http://localhost:4200
+  oauth2:
+    authorized-redirect-uris:
+      - http://localhost:4200/oauth2/redirect
+      - my-app://oauth2/redirect
+      - my-app:/oauth2/redirect
+      - http://localhost:8080/swagger-ui/oauth2-redirect.html
+
+---
 spring:
+  config:
+    activate:
+      on-profile: default
   application:
     name: todo-app-backend
-
-  # Set the default active profile
-  profiles:
-    active: dev
-  # Import secrets from the .env file
-  config:
-    import: optional:dotenv:.env[.properties]
+  data:
+    mongodb:
+      uri: ${MONGO_URI}
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope:
+              - openid
+              - profile
+              - email
+  jwt:
+    secret: ${JWT_SECRET}
+    expiration: 86400000 # 24 hours
 
 ---
-# ===================================================================
-# DEVELOPMENT PROFILE (dev)
-# ===================================================================
 spring:
   config:
     activate:
-      on-profile: dev
-  data:
-    mongodb:
-      # For dev, this will be read from your .env file
-      uri: ${DEV_MONGO_URI}
-
----
-# ===================================================================
-# PRODUCTION PROFILE (prod)
-# ===================================================================
-spring:
-  config:
-    activate:
-      on-profile: prod
-  data:
-    mongodb:
-      # For prod, this will be read from the server's environment variables
-      uri: ${PROD_MONGO_URI}
+      on-profile: test
+  application:
+    name: todo-app-backend
+  # No mongo uri for test profile, to use embedded
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: "test-client-id"
+            client-secret: "test-client-secret"
+            scope:
+              - openid
+              - profile
+              - email
+  jwt:
+    secret: "test-secret-12345678901234567890123456789012345678901234567890"
+    expiration: 60000 # 1 minute

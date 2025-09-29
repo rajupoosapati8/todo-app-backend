@@ -15,9 +15,10 @@ public class TaskService {
     private final TaskRepository taskRepository;
 
     // CREATE
-    public Task createTask(TaskRequest request) {
+    public Task createTask(TaskRequest request, String userId) {
         // Initialize with the no-args constructor and use setters
         Task task = new Task();
+        task.setUserId(userId);
         task.setTitle(request.title());
         task.setDescription(request.description());
         task.setCompleted(request.completed());
@@ -27,19 +28,19 @@ public class TaskService {
     }
 
     // READ (Get All)
-    public List<Task> getAllTasks() {
-        return taskRepository.findAll();
+    public List<Task> getAllTasks(String userId) {
+        return taskRepository.findByUserId(userId);
     }
 
     // READ (Get One by ID)
-    public Task getTaskById(String id) {
-        return taskRepository.findById(id)
+    public Task getTaskById(String id, String userId) {
+        return taskRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new NoSuchElementException("Task not found with id: " + id));
     }
 
     // UPDATE
-    public Task updateTask(String id, TaskRequest request) {
-        Task existingTask = getTaskById(id);
+    public Task updateTask(String id, TaskRequest request, String userId) {
+        Task existingTask = getTaskById(id, userId);
 
         existingTask.setTitle(request.title());
         existingTask.setDescription(request.description());
@@ -49,8 +50,8 @@ public class TaskService {
     }
 
     // DELETE
-    public void deleteTask(String id) {
-        if (!taskRepository.existsById(id)) {
+    public void deleteTask(String id, String userId) {
+        if (!taskRepository.existsByIdAndUserId(id, userId)) {
             throw new NoSuchElementException("Task not found with id: " + id);
         }
         taskRepository.deleteById(id);
